@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Blog</title>
+</head>
+<body>
+
+{% if user.is_authenticated %}
+    <p>Salom {{ user.username }} | <a href="/accounts/logout/">Logout</a></p>
+{% else %}
+    <a href="/accounts/login/">Login</a>
+{% endif %}
+
+<hr>
+
+{% block content %}
+{% endblock %}
+
+</body>
+</html>
