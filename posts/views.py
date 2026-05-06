@@ -2,31 +2,44 @@ from django.shortcuts import render, redirect, get_object_or_404
 from .models import Post, Comment
 from django.contrib.auth.decorators import login_required
 
+
+# 📌 POST LIST
 def post_list(request):
     posts = Post.objects.all().order_by('-created_at')
     return render(request, 'posts/list.html', {'posts': posts})
 
 
+# 📌 POST DETAIL (COMMENTS bilan)
 def post_detail(request, id):
     post = get_object_or_404(Post, id=id)
-    return render(request, 'posts/detail.html', {'post': post})
+
+    comments = Comment.objects.filter(post=post).order_by('-created_at')
+
+    return render(request, 'posts/detail.html', {
+        'post': post,
+        'comments': comments
+    })
 
 
+# 📌 CREATE POST
 @login_required
 def post_create(request):
     if request.method == 'POST':
-        title = request.POST['title']
-        content = request.POST['content']
-        Post.objects.create(
-            title=title,
-            content=content,
-            author=request.user
-        )
+        title = request.POST.get('title')
+        content = request.POST.get('content')
+
+        if title and content:
+            Post.objects.create(
+                title=title,
+                content=content,
+                author=request.user
+            )
         return redirect('post_list')
 
     return render(request, 'posts/create.html')
 
 
+# 📌 DELETE POST
 @login_required
 def post_delete(request, id):
     post = get_object_or_404(Post, id=id)
@@ -37,16 +50,19 @@ def post_delete(request, id):
     return redirect('post_list')
 
 
+# 📌 ADD COMMENT
 @login_required
 def add_comment(request, id):
     post = get_object_or_404(Post, id=id)
 
     if request.method == 'POST':
-        text = request.POST['text']
-        Comment.objects.create(
-            post=post,
-            user=request.user,
-            text=text
-        )
+        text = request.POST.get('text')
 
-    return redirect('post_detail', id=post.id)
+        if text:
+            Comment.objects.create(
+                post=post,
+                user=request.user,
+                text=text
+            )
+
+    return redirect('post_detail', id=id)

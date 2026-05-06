@@ -2,16 +2,26 @@
 
 {% block content %}
 
-<h1>Posts</h1>
-
-<a href="{% url 'post_create' %}">+ Create Post</a>
+<div class="d-flex justify-content-between mb-3">
+    <h2>Posts</h2>
+    <a href="/create/" class="btn btn-success">+ Create</a>
+</div>
 
 {% for post in posts %}
-    <h3>
-        <a href="{% url 'post_detail' post.id %}">
-            {{ post.title }}
-        </a>
-    </h3>
+<div class="card mb-3 p-3 shadow-sm">
+    <h4>{{ post.title }}</h4>
+    <p>{{ post.content|truncatewords:20 }}</p>
+
+    <small>{{ post.author }} | {{ post.created_at }}</small>
+
+    <div class="mt-2">
+        <a href="/post/{{ post.id }}/" class="btn btn-primary btn-sm">View</a>
+
+        {% if user == post.author %}
+            <a href="/post/{{ post.id }}/delete/" class="btn btn-danger btn-sm">Delete</a>
+        {% endif %}
+    </div>
+</div>
 {% endfor %}
 
 {% endblock %}
